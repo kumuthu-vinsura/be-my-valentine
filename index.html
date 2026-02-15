@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Be My Valentine 💖</title>
+
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        height: 100vh;
+        overflow: hidden;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-family: "Segoe UI", sans-serif;
+        background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+      }
+
+      .card {
+        background: white;
+        padding: 30px 25px;
+        border-radius: 20px;
+        text-align: center;
+        width: 90%;
+        max-width: 360px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+        position: relative;
+        z-index: 2;
+      }
+
+      h1 {
+        color: #ff4d6d;
+        font-size: 1.4rem;
+        margin-bottom: 10px;
+      }
+
+      .buttons {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        position: relative;
+        height: 80px;
+      }
+
+      .buttons-hidden {
+        height: 0;
+        overflow: hidden;
+      }
+
+      button {
+        padding: 12px 22px;
+        border: none;
+        border-radius: 30px;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+
+      #yesBtn {
+        background: #ff4d6d;
+        color: white;
+      }
+
+      #noBtn {
+        background: #ccc;
+        color: #333;
+        position: relative;
+      }
+
+      .message {
+        margin-top: 20px;
+        font-size: 1.1rem;
+        color: #ff4d6d;
+        white-space: pre-line;
+      }
+
+      .celebration-img {
+        display: none;
+        width: 200px;
+        height: 200px;
+        margin: 20px auto;
+        border-radius: 15px;
+        object-fit: cover;
+      }
+
+      /* Music toggle */
+      .music-toggle {
+        margin-top: 15px;
+        font-size: 0.9rem;
+        background: #ffe0e6;
+        color: #ff4d6d;
+      }
+
+      /* Floating hearts */
+      .heart {
+        position: absolute;
+        color: rgba(255, 77, 109, 0.7);
+        font-size: 18px;
+        animation: floatUp linear forwards;
+        z-index: 1;
+      }
+
+      @keyframes floatUp {
+        from {
+          transform: translateY(0) scale(1);
+          opacity: 1;
+        }
+        to {
+          transform: translateY(-100vh) scale(1.5);
+          opacity: 0;
+        }
+      }
+
+      @media (max-width: 400px) {
+        h1 {
+          font-size: 1.2rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Background Music -->
+    <audio id="bgMusic" loop autoplay>
+      <source src="music.mp3" type="audio/mpeg" />
+    </audio>
+
+    <div class="card">
+      <h1 id="question"></h1>
+
+      <div class="buttons" id="buttonArea">
+        <button id="yesBtn">Yes 💖</button>
+        <button id="noBtn">No 🙃</button>
+      </div>
+
+      <button class="music-toggle" id="musicToggle">🔊 Music ON</button>
+
+      <img id="celebrationImg" class="celebration-img" src="celebration.gif" alt="Celebration" />
+
+      <div class="message" id="message"></div>
+    </div>
+
+    <script>
+      const herName = "Your Girl's Name";
+
+      const question = document.getElementById("question");
+      const noBtn = document.getElementById("noBtn");
+      const yesBtn = document.getElementById("yesBtn");
+      const message = document.getElementById("message");
+      const music = document.getElementById("bgMusic");
+      const musicToggle = document.getElementById("musicToggle");
+
+      question.innerText = `Hi Chutto, will you be my Valentine? 💘`;
+
+      const noTexts = [
+        "Are you sure? 🥺",
+        "Really sure?? 😢",
+        "Think again 😭",
+        "This is getting suspicious 👀",
+        "Okay now stop 😤",
+      ];
+
+      let noCount = 0;
+      let musicOn = false;
+
+      // ---------- MUSIC ----------
+      // Autoplay music on page load
+      window.addEventListener("load", () => {
+        music.play()
+          .then(() => {
+            musicOn = true;
+            musicToggle.innerText = "🔊 Music ON";
+          })
+          .catch(() => {
+            // If autoplay is blocked, keep button showing "Music OFF" until user clicks
+            musicToggle.innerText = "🔇 Music OFF";
+          });
+      });
+
+      musicToggle.addEventListener("click", () => {
+        if (musicOn) {
+          music.pause();
+          musicOn = false;
+          musicToggle.innerText = "🔇 Music OFF";
+        } else {
+          music.play().catch(() => {});
+          musicOn = true;
+          musicToggle.innerText = "🔊 Music ON";
+        }
+      });
+
+      // ---------- NO BUTTON LOGIC ----------
+      let currentScale = 1;
+      let currentX = 0;
+      let currentY = 0;
+
+      function moveNoButton() {
+        const padding = 40;
+        const maxX = window.innerWidth - noBtn.offsetWidth - padding;
+        const maxY = window.innerHeight - noBtn.offsetHeight - padding;
+
+        currentX = Math.random() * maxX - maxX / 2;
+        currentY = Math.random() * maxY - maxY / 2;
+
+        noBtn.style.transform = `translate(${currentX}px, ${currentY}px) scale(${currentScale})`;
+      }
+
+      // Escape BEFORE click happens 😈
+      noBtn.addEventListener("mouseenter", moveNoButton);
+      noBtn.addEventListener("touchstart", (e) => {
+        e.preventDefault();
+        moveNoButton();
+      });
+
+      // If she somehow clicks NO
+      noBtn.addEventListener("click", () => {
+        noCount++;
+
+        question.innerText = noTexts[Math.min(noCount, noTexts.length - 1)];
+
+        currentScale = Math.max(0.3, 1 - noCount * 0.15);
+        noBtn.style.transform = `translate(${currentX}px, ${currentY}px) scale(${currentScale})`;
+
+        yesBtn.style.transform = `scale(${1 + noCount * 0.25})`;
+      });
+
+      // ---------- YES BUTTON ----------
+      const celebrationImg = document.getElementById("celebrationImg");
+      const buttonArea = document.getElementById("buttonArea");
+
+      yesBtn.addEventListener("click", () => {
+        question.innerText = "Yaaay!! 💕";
+        message.innerText = `Happy Valentine's Day, Tash 😍\nYou're my forever ❤️`;
+
+        buttonArea.className = "buttons buttons-hidden";
+        musicToggle.style.display = "none";
+        celebrationImg.style.display = "block";
+      });
+
+      // ---------- FLOATING HEARTS ----------
+      setInterval(() => {
+        const heart = document.createElement("div");
+        heart.className = "heart";
+        heart.innerText = "💕";
+        heart.style.left = Math.random() * 100 + "vw";
+        heart.style.animationDuration = 4 + Math.random() * 3 + "s";
+        document.body.appendChild(heart);
+
+        setTimeout(() => heart.remove(), 7000);
+      }, 400);
+    </script>
+  </body>
+</html>
